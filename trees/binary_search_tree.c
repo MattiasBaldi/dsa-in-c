@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 /**
  * https://www.geeksforgeeks.org/dsa/introduction-to-binary-tree/
@@ -72,63 +73,165 @@
   if (key < root->data)
     return find(root->left, key); 
 
-  if (key > root->data)
-    return find(root->right, key); 
+  return find(root->right, key); 
+ }
+
+// Traversal ( DFS Traversal - 3 Types of DFS)
+ void traversal(char* type, struct Node* root)
+ {
+  if (root == NULL)
+    return;
+
+  // Example
+  //         100
+  //        /   \
+  //      20     200
+  //     /  \    /  \
+  //    10  30  150  300
+  
+  // Inorder Traversal (L, N, R); 
+  // Inorder Traversal: 10 20 30 100 150 200 300
+  // At first traverse left subtree then visit the root and then traverse the right subtree.
+
+  /**
+   * The inorder traversal of the BST gives the values of the nodes in sorted order. 
+   * To get the decreasing order visit the right, root, and left subtree.
+  */
+  
+  if (strcmp(type, "inorder") == 0)
+  {
+    // Traverse left subtree
+    traversal(type, root->left); 
+    
+    // Visit node
+    printf("inorder: %d \n", root->data); 
+
+    // Traverse right subtree
+    traversal(type, root->right); 
+
+  }
+
+  // Preorder Traversal (N, L, R); 
+  // Preorder Traversal: 100 20 10 30 200 150 300
+
+  if (strcmp(type, "preorder") == 0)
+  {
+    // visit node
+    printf("%d\n", root->data); 
+
+    // traverse left
+    traversal(type, root->left); 
+    
+    // traverse right
+    traversal(type, root->right); 
+
+  }
+  
+  // Postorder Traversal (L, R, N); 
+  // Postorder Traversal: 10 30 20 150 300 200 100
+  if (strcmp(type, "postorder") == 0)
+  {
+      // traverse left subtree
+      traversal(type, root->left); 
+
+      // then traverse right
+      traversal(type, root->right); 
+
+      // then visit node
+      printf("%d\n", root->data); 
+  }
 
  }
 
 
+ // Traversal ( BFS Traversal - 1 Types of BFS)
+ void level_order_traversal(struct Node* node)
+ {
+    if (node == NULL) return; 
+
+    // Example
+    //         100
+    //        /   \
+    //      20     200
+    //     /  \    /  \
+    //    10  30  150  300
+    
+    // use a queue
+    struct Node* Queue[10];
+    int front, rear = 0;  
+
+    // start with root 
+    Queue[rear++] = node; 
+
+    // visit all children and add to queue
+    while (front < rear)
+    {
+
+        // dequeue
+        struct Node* current = Queue[front++]; 
+
+        printf("bfs %d ", current->data);
+
+        // enqueue left node
+        if (current->left)
+            Queue[rear++] = current->left; 
+
+        // enqueue right node
+        if (current->right)
+            Queue[rear++] = current->right; 
+    }
+
+
+ } 
+
+
+ // use Inorder traversal to get the successor
+ struct Node* getSuccessor(struct Node* curr)
+ {
+    // Inorder (L, N, R)
+    curr = curr->right; 
+    while (curr != NULL && curr->left != NULL)
+      curr = curr->left; 
+
+    return curr; 
+ }
+
 /** 
   Deletion
   @see https://www.geeksforgeeks.org/dsa/deletion-in-binary-search-tree/
-  The deletion process in BST depends on the number of children of the node.
-  No children means simply remove the node.
-  One child means remove the node and connect its parent to the node’s only child.
-  Two children means replace the node with its inorder successor/predecessor and delete that node. 
  */
 
 // Delete
- void delete(struct Node* root, int key)
- {
+struct Node* deleteNode(struct Node* root, int key)
+{
+    if (root == NULL)
+        return root;
 
-  if (root == NULL)
-    return;
+    if (key < root->data)
+        root->left = deleteNode(root->left, key);
+    else if (key > root->data)
+        root->right = deleteNode(root->right, key);
+    else {
+        // Node with 0 or 1 child
+        if (root->left == NULL) {
+            struct Node* temp = root->right;
+            free(root);
+            return temp;
+        }
+        else if (root->right == NULL) {
+            struct Node* temp = root->left;
+            free(root);
+            return temp;
+        }
 
-  // Find it first
-  if (key > root->data)
-    return delete(root->left, key); 
-
-  if (key < root->data)
-    return delete(root->right, key); 
-
-  // Then do deletion
-  else {
-
-    // Node with 0 or 1 child
-    if (root->left == NULL)
-    {
-      struct Node* temp = root->right; 
-      free(root); 
-      return temp; 
+        // Node with 2 children: Get the inorder successor
+        struct Node* succ = getSuccessor(root);
+        root->data = succ->data;
+        root->right = deleteNode(root->right, succ->data);
     }
-
-    if (root->right == NULL)
-    {
-      struct Node* temp = root->left; 
-      free(root); 
-      return temp; 
-    }
-    
-  }
-
-  // Node with 2 children
-  // struct Node* succ = getSuccessor(root); 
-  // root->data = succ->data; 
-  // root->right = delete(root->right, succ->data); 
- 
-  
+    return root;
 }
- 
+
 
 int main() {
   
@@ -148,13 +251,23 @@ int main() {
 
   // Find
   struct Node* found = find(root, 7); 
-  printf("Found: %d\n", found->data);
-  
+  if (found != NULL) printf("Found: %d\n", found->data);  
+
+  // Traversal
+  printf("Postorder:\n");
+  traversal("postorder", root); 
+
   // Delete
-  delete(root, 7); 
+  printf("\nDeleting 7...\n");
+  root = deleteNode(root, 7); 
 
   // Try find again 
   found = find(root, 7);
-  printf("Found: %d\n", found->data);
+  if (found != NULL) {
+    printf("Found: %d\n", found->data);
+  } else {
+    printf("7 was successfully deleted.\n");
+  }
 
+  return 0;
 }
