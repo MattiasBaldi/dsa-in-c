@@ -1,0 +1,9 @@
+# compiled binaries
+*.o
+*.out
+a.out
+*.dSYM/
+# editor / OS
+.history/
+.vscode/
+.DS_Store

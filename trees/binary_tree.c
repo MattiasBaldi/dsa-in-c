@@ -113,7 +113,7 @@
         if (rear >= MAX_QUEUE_SIZE) 
         {
             printf("Queue overflow, Allocate more memory up front!\n"); 
-            return NULL; 
+            return; 
         }
 
         // dequeue
@@ -141,7 +141,7 @@ struct Node* find(struct Node* root, int key)
             return NULL; 
 
         if (key == root->data)
-            return root->data; 
+            return root; 
 
         // Look in left subtree
         struct Node* leftResult = find(root->left, key); 
@@ -345,8 +345,8 @@ int main()
   secondNode->left = fourthNode; 
 
   // Search
-  int found = find(firstNode, 3);  
-  printf("found: %d", found); 
+  struct Node* found = find(firstNode, 3);  
+  printf("found: %d", found ? found->data : -1); 
 
   // Test
 
